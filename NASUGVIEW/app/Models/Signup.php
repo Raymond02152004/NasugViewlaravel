@@ -40,4 +40,14 @@ class Signup extends Model
 {
     return $this->hasMany(BusinessPost::class, 'signup_id');
 }
+
+    public function permits()
+    {
+        return $this->hasMany(Permit::class, 'signup_id', 'signup_id');
+    }
+
+    public function businessOwnerAccounts()
+    {
+        return $this->hasMany(BusinessOwnerAccount::class, 'signup_id', 'signup_id');
+    }
 }

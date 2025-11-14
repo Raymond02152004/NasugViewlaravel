@@ -10,7 +10,7 @@ return new class extends Migration {
         Schema::create('businessowneraccount', function (Blueprint $table) {
             $table->bigIncrements('business_id');
             $table->string('business_name');
-            $table->string('business_type');
+            $table->string('business_line');
             $table->string('business_address');
             $table->string('email')->unique();
             // No imported_id field, and no timestamps

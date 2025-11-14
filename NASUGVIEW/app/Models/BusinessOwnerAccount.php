@@ -11,9 +11,20 @@ class BusinessOwnerAccount extends Model
     public $timestamps = false;
 
     protected $fillable = [
+        'signup_id',
         'business_name',
-        'business_type',
+        'business_line',
         'business_address',
-        'email'
+        'email',
+        'status',
+        'ownername'
     ];
+
+    /**
+     * Get the signup (Negosyo Center) that this business owner account belongs to
+     */
+    public function signup()
+    {
+        return $this->belongsTo(Signup::class, 'signup_id', 'signup_id');
+    }
 }

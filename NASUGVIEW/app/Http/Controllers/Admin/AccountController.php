@@ -87,8 +87,9 @@ class AccountController extends Controller
                 $generatedPassword = Str::random(6);
 
                 BusinessOwnerAccount::create([
+                    'signup_id'        => null, // Set appropriate signup_id value as needed
                     'business_name'    => $businessName,
-                    'business_type'    => $businessType,
+                    'business_line'    => $businessType,
                     'business_address' => $businessAddress,
                     'email'            => $csvEmail,
                 ]);
