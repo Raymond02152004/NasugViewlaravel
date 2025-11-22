@@ -9,23 +9,25 @@ class NegosyoCenter extends Model
 {
     use HasFactory;
 
-    // ✅ Table name (kung hindi standard plural ni Laravel)
+    // Table name (non-standard plural)
     protected $table = 'negosyo_center';
 
-    // ✅ Primary key
+    // Primary key
     protected $primaryKey = 'negosyo_center_id';
 
-    // ✅ Kung walang created_at / updated_at columns
+    // No created_at / updated_at columns
     public $timestamps = false;
 
-    // ✅ Allow mass assignment for these fields
+    // Mass assignable fields
     protected $fillable = [
         'municipality_id',
         'center_name',
         'address',
-        'contact_person',   // ← label mo sa Blade: Negosyo Center Business Councilors
+        'business_councilors',
+        'provincial_director',
         'contact_number',
         'email_address',
+        'signup_id',
     ];
 
     /*
@@ -40,3 +42,4 @@ class NegosyoCenter extends Model
         return $this->belongsTo(Municipality::class, 'municipality_id', 'municipality_id');
     }
 }
+

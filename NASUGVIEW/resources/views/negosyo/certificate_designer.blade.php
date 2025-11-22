@@ -46,10 +46,12 @@
   .logo-box.center{ width:300px; margin:0 auto; }
   .logo-box img{ max-width:100%; max-height:100%; object-fit:contain }
 
+  .logo-dti-wrap{ text-align:center; margin-bottom:14px; }
+  .logo-dti{ height:80px; max-width:260px; object-fit:contain; display:inline-block; }
+
   .title-main{ font-size:44px; font-weight:800; letter-spacing:2px; text-align:center; margin:6px 0; color:var(--theme) }
   .title-sub{ font-size:18px; font-weight:700; text-align:center; margin:-6px 0 12px; color:var(--theme) }
   .presented{ text-align:center; margin:12px 0; color:#333 }
-  .name-line{ width:60%; height:0; border-top:2px solid #000; margin:18px auto 0 }
   .desc-text{ text-align:center; margin-top:18px; color:#333 }
 
   .sigs{ display:flex; gap:24px; justify-content:space-between; align-items:flex-end; margin-top:26px; flex-wrap:wrap }
@@ -139,24 +141,6 @@
       </div>
     </div>
 
-    {{-- LOGOS --}}
-    <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
-      <strong>Logo</strong>
-      <button type="button" id="btnAddLogo" class="btn btn-sm btn-green">
-        <i class="bi bi-plus-lg"></i> Add
-      </button>
-    </div>
-    <div id="logosList"></div>
-
-    {{-- SIGNATORIES --}}
-    <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
-      <strong>Signature</strong>
-      <button type="button" id="btnAddSig" class="btn btn-sm btn-green">
-        <i class="bi bi-plus-lg"></i> Add
-      </button>
-    </div>
-    <div id="signatoriesList"></div>
-
     {{-- PREVIEW --}}
     <div class="section-title mt-4">Live Preview</div>
     <div class="viewport" id="viewport">
@@ -164,10 +148,8 @@
         <div id="certCanvas" class="outer" style="--gold:#d4af37">
           <div class="inner" id="innerBorder" style="--border-style:double">
 
-            <div class="logos" id="logoRow">
-              <div class="logo-box" id="boxLeft"  style="display:none"><img id="pLogoLeft"   alt=""></div>
-              <div class="logo-box center" id="boxCenter" style="display:none"><img id="pLogoCenter" alt=""></div>
-              <div class="logo-box" id="boxRight" style="display:none;margin-left:auto"><img id="pLogoRight"  alt=""></div>
+            <div class="logo-dti-wrap">
+              <img class="logo-dti" src="{{ asset('img/DTI LOGO.png') }}" alt="DTI Logo">
             </div>
 
             <div>
@@ -175,12 +157,9 @@
               <div class="title-sub">OF PARTICIPATION</div>
 
               <div id="pPresented" class="presented">This certificate is awarded to</div>
-              <div class="name-line"></div>
 
               <div class="desc-text">for her active participation in cluster training activity entitled</div>
             </div>
-
-            <div id="pSigs" class="sigs"></div>
           </div>
         </div>
       </div>
@@ -214,15 +193,23 @@
   const setText = (sel, v) => $(sel).textContent = v;
   const setSrc  = (sel, v) => $(sel).setAttribute('src', v || '');
 
-  /* Fit preview width */
-  const scaleEl = $('#scale'), viewport = $('#viewport'), baseW = 1100;
+  /* Fit preview to width of viewport (maintain full certificate, allow vertical scroll if needed) */
+  const scaleEl = $('#scale'), viewport = $('#viewport'), canvas = $('#certCanvas');
   const fit = () => {
-    const w = viewport.clientWidth - 24;
-    const z = Math.min(1, w / baseW);
+    if (!canvas) return;
+
+    const availableW = viewport.clientWidth - 24;
+    const actualW    = canvas.offsetWidth  || 1;
+
+    const z = Math.min(1, availableW / actualW);
+
     scaleEl.style.transform = `scale(${z})`;
   };
   new ResizeObserver(fit).observe(viewport);
-  window.addEventListener('load', fit);
+  if (canvas) {
+    new ResizeObserver(fit).observe(canvas); // re-fit when content height changes
+  }
+  window.addEventListener('load', () => setTimeout(fit, 0));
 
   /* Bind controls */
   $('#inpColor').addEventListener('input', e => {
@@ -239,168 +226,13 @@
   const bind = (i, o) => { $(i).addEventListener('input', e => setText(o, e.target.value)); setText(o, $(i).value); };
   bind('#inpPresented', '#pPresented');
 
-  /* Helpers */
-  const readAsDataURL = f => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f); });
-
-  /* LOGOS (max 2; 1=center, 2=left+right) */
-  let logos = [{ img:'' }];
-
-  const renderLogosControls = () => {
-    const wrap = $('#logosList'); wrap.innerHTML = '';
-    logos.forEach((l, i) => {
-      const row = document.createElement('div');
-      row.className = 'logo-row';
-      row.innerHTML = `
-        <div class="row g-2 align-items-end">
-          <div class="col-md-11">
-            <label class="form-label">Logo ${i+1}</label>
-            <input type="file" accept="image/*" class="form-control" data-i="${i}">
-          </div>
-          <div class="col-md-1 d-grid">
-            <button type="button" class="btn btn-sm btn-green" data-remove="${i}">
-              <i class="bi bi-trash"></i>
-            </button>
-          </div>
-        </div>`;
-      wrap.appendChild(row);
-    });
-
-    wrap.querySelectorAll('input[type="file"]').forEach(inp=>{
-      inp.addEventListener('change', async e=>{
-        const idx = +e.target.dataset.i;
-        const f = e.target.files?.[0]; if (!f) return;
-        logos[idx].img = await readAsDataURL(f);
-        renderPreviewLogos();
-      });
-    });
-    wrap.querySelectorAll('button[data-remove]').forEach(btn=>{
-      btn.addEventListener('click', e=>{
-        const idx = +e.currentTarget.dataset.remove;
-        logos.splice(idx,1);
-        if (logos.length === 0) logos.push({img:''});
-        renderLogosControls(); renderPreviewLogos();
-      });
-    });
-  };
-
-  const resetLogoBoxes = () => {
-    setSrc('#pLogoLeft','');  setSrc('#pLogoRight',''); setSrc('#pLogoCenter','');
-    $('#boxLeft').style.display='none';
-    $('#boxRight').style.display='none';
-    $('#boxCenter').style.display='none';
-  };
-
-  const renderPreviewLogos = () => {
-    resetLogoBoxes();
-    const imgs = logos.map(l=>l.img).filter(Boolean);
-    if (imgs.length === 1) {
-      setSrc('#pLogoCenter', imgs[0]);
-      $('#boxCenter').style.display = 'flex';
-    } else if (imgs.length >= 2) {
-      setSrc('#pLogoLeft',  imgs[0]);
-      setSrc('#pLogoRight', imgs[1]);
-      $('#boxLeft').style.display  = 'flex';
-      $('#boxRight').style.display = 'flex';
-    }
-  };
-
-  document.getElementById('btnAddLogo').addEventListener('click', ()=>{
-    if (logos.length >= 2) { alert('Maximum of 2 logos only.'); return; }
-    logos.push({ img:'' });
-    renderLogosControls(); renderPreviewLogos();
-  });
-
-  renderLogosControls(); renderPreviewLogos();
-
-  /* SIGNATORIES (start with 1) */
-  let signatories = [{ img:'', name:'', title:'' }];
-
-  const renderSigControls = () => {
-    const wrap = $('#signatoriesList'); wrap.innerHTML = '';
-    signatories.forEach((s, idx) => {
-      const row = document.createElement('div');
-      row.className = 'sig-row';
-      row.innerHTML = `
-        <div class="row g-2 align-items-end">
-          <div class="col-md-4">
-            <label class="form-label">Signature ${idx+1}</label>
-            <input type="file" accept="image/*" class="form-control" data-k="img" data-i="${idx}">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Name</label>
-            <input class="form-control" value="${s.name||''}" data-k="name" data-i="${idx}">
-          </div>
-          <div class="col-md-4">
-            <label class="form-label">Position</label>
-            <input class="form-control" value="${s.title||''}" data-k="title" data-i="${idx}">
-          </div>
-          <div class="col-md-1 d-grid">
-            <button type="button" class="btn btn-sm btn-green" data-remove="${idx}">
-              <i class="bi bi-trash"></i>
-            </button>
-          </div>
-        </div>`;
-      wrap.appendChild(row);
-    });
-
-    wrap.querySelectorAll('input[data-k]').forEach(inp=>{
-      const idx = +inp.dataset.i, k = inp.dataset.k;
-      if (k === 'img') {
-        inp.addEventListener('change', async e=>{
-          const f = e.target.files?.[0]; if (!f) return;
-          signatories[idx].img = await readAsDataURL(f);
-          renderPreviewSigs();
-        });
-      } else {
-        inp.addEventListener('input', e=>{
-          signatories[idx][k] = e.target.value;
-          renderPreviewSigs();
-        });
-      }
-    });
-    wrap.querySelectorAll('button[data-remove]').forEach(btn=>{
-      btn.addEventListener('click', e=>{
-        const idx = +e.currentTarget.dataset.remove;
-        signatories.splice(idx,1);
-        if (signatories.length === 0) signatories.push({img:'',name:'',title:''});
-        renderSigControls(); renderPreviewSigs();
-      });
-    });
-  };
-
-  const renderPreviewSigs = () => {
-    const p = $('#pSigs'); p.innerHTML = '';
-    signatories.forEach(s=>{
-      const el = document.createElement('div');
-      el.className = 'sig';
-      el.innerHTML = `
-        ${s.img ? `<img class="sig-img" src="${s.img}" alt="">` : `<div style="height:90px"></div>`}
-        <div class="line"></div>
-        <div class="nm">${s.name||''}</div>
-        <div class="ttl">${s.title||''}</div>`;
-      p.appendChild(el);
-    });
-  };
-
-  document.getElementById('btnAddSig').addEventListener('click', ()=>{
-    if (signatories.length >= 8){ alert('Max 8 signatories for layout.'); return; }
-    signatories.push({ img:'', name:'', title:'' });
-    renderSigControls(); renderPreviewSigs();
-  });
-
-  renderSigControls(); renderPreviewSigs();
-
   /* SAVE */
   const payload = () => {
-    const imgs = logos.map(l=>l.img).filter(Boolean);
     return {
       presented:   $('#inpPresented').value,
       color:       $('#inpColor').value,
       gold:        $('#inpGold').value,
       border:      $('#inpBorder').value,
-      logo_left:   imgs[0] || '',
-      logo_right:  imgs[1] || '',
-      signatories: JSON.stringify(signatories),
       signup_id:   $('#signupId').value
     };
   };

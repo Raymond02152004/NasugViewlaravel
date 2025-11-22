@@ -9,8 +9,6 @@ use App\Http\Controllers\SocialAuthController;
 // Admin
 use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\ImportFileController;
-use App\Http\Controllers\Admin\BusinessOwnerAccountController;
-use App\Http\Controllers\Admin\AdminManagePostController;
 use App\Http\Controllers\Admin\SystemConfigController;
 use App\Http\Controllers\Admin\RegionController;
 use App\Http\Controllers\Admin\ProvinceController;
@@ -75,17 +73,10 @@ Route::prefix('admin')->middleware(['auth.session'])->name('admin.')->group(func
 
     // Business Accounts
     Route::get('/businesslist', [AccountController::class, 'showBusinessList'])->name('businesslist');
-    Route::get('/business-accounts', [BusinessOwnerAccountController::class, 'index'])->name('businessaccounts');
-    Route::post('/business-accounts/{signup_id}/reset-password', [BusinessOwnerAccountController::class, 'sendPasswordReset'])->name('businessaccounts.resetpassword');
+    
 
     // System Configuration (Regions)
     Route::get('/systemconfig', [RegionController::class, 'index'])->name('systemconfig');
-
-    // Manage Posts
-    Route::get('/manage-posts', [AdminManagePostController::class, 'index'])->name('posts.manage');
-    Route::post('/manage-posts/{id}/approve', [AdminManagePostController::class, 'approve'])->name('posts.approve');
-    Route::post('/manage-posts/{id}/reject', [AdminManagePostController::class, 'reject'])->name('posts.reject');
-    Route::get('/manage-posts/{id}/view', [AdminManagePostController::class, 'view'])->name('posts.view');
 
     // Profile
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -132,7 +123,8 @@ Route::prefix('negosyo')->name('negosyo.')->group(function () {
     Route::get('/certificates/designer', [CertificateController::class, 'designer'])->name('certificate.designer');
     Route::post('/certificates/save', [CertificateController::class, 'store'])->name('certificate.save');
     Route::delete('/certificates/{certificate_id}', [CertificateController::class, 'destroy'])->name('certificate.destroy');
-
+    Route::get('/negosyo/certificates/{certificate}/pdf', [CertificateController::class, 'view'])
+    ->name('negosyo.certificate.view');
     // --- Events ---
     Route::get('/events', [EventController::class, 'index'])->name('events.index');
     Route::get('/events/create', [EventController::class, 'create'])->name('events.create');
@@ -153,6 +145,7 @@ Route::prefix('negosyo')->name('negosyo.')->group(function () {
     // Verification
     Route::get('/verification', [\App\Http\Controllers\Negosyo\VerificationController::class, 'index'])->name('verification');
     Route::get('/verification/{id}', [\App\Http\Controllers\Negosyo\VerificationController::class, 'show'])->name('verification.view');
+    Route::get('/permit-image/{businessId}', [\App\Http\Controllers\Negosyo\VerificationController::class, 'permitImage'])->name('permit.image');
     // Approve/Reject endpoints under the negosyo prefix (final URLs: /negosyo/approve-business, /negosyo/reject-business)
     Route::post('/approve-business', [\App\Http\Controllers\Negosyo\VerificationController::class, 'approve'])->name('negosyo.approve-business');
     Route::post('/reject-business', [\App\Http\Controllers\Negosyo\VerificationController::class, 'reject'])->name('negosyo.reject-business');
@@ -184,7 +177,7 @@ Route::get('/notification', [NotificationController::class, 'index'])->name('con
 Route::get('/business', [MarketplaceController::class, 'index'])->name('consumer.marketplace');
 
 Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
-Route::get('/consumer/home', [HomeController::class, 'index'])->name('consumer.home');
+
 
 Route::get('/consumer/profile', [ProfileController::class, 'show'])->name('consumer.profile.own');
 Route::get('/consumer/profile/{id}', [ProfileController::class, 'showProfile'])->name('consumer.profile.view');

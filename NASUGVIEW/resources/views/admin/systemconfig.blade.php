@@ -140,19 +140,25 @@
         </div>
 
         <div class="row g-3 mt-1">
-          <div class="col-12 col-lg-7">
+          <div class="col-12 col-lg-6">
             <label class="form-label">Negosyo Center Business Councilors</label>
-            <input type="text" name="contact_person" class="form-control" placeholder="e.g., Juan Dela Cruz">
+            <input type="text" name="business_councilors" class="form-control" placeholder="e.g., Juan Dela Cruz">
           </div>
-          <div class="col-12 col-lg-5">
-            <label class="form-label">Contact Number</label>
-            <input type="text" name="contact_number" class="form-control" placeholder="e.g., 09XX-XXX-XXXX">
+          <div class="col-12 col-lg-6">
+            <label class="form-label">Provincial Director</label>
+            <input type="text" name="provincial_director" class="form-control" placeholder="e.g., Provincial Director Name">
           </div>
         </div>
 
-        <div class="mt-3">
+        <div class="row g-3 mt-1">
+          <div class="col-12 col-lg-6">
+            <label class="form-label">Contact Number</label>
+            <input type="text" name="contact_number" class="form-control" placeholder="e.g., 09XX-XXX-XXXX">
+          </div>
+          <div class="col-12 col-lg-6">
           <label class="form-label">Email Address</label>
           <input type="email" name="email_address" class="form-control" placeholder="name@example.com">
+          </div>
         </div>
       </div>
 

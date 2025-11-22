@@ -3,7 +3,6 @@
   $theme  = $color ?? '#000000';
   $gold   = $gold  ?? '#d4af37';
   $border = $border ?? 'double';
-  $sigs   = $signatories ?? [];
 @endphp
 <!DOCTYPE html>
 <html>
@@ -24,28 +23,41 @@
   }
 
   .outer {
-    position: absolute; left: 0; top: 0;
-    width: calc(100% - 8pt); height: calc(100% - 8pt);
-    padding: 0; border: 4pt solid {{ $gold }};
-    background: #fff; overflow: hidden;
+    position: absolute;
+    inset: 4pt;                /* even margin on all sides */
+    padding: 0;
+    border: 4pt solid {{ $gold }};
+    background: #fff;
+    overflow: hidden;
   }
   .inner{
-    height: 100%;
+    position: absolute;
+    top: 8pt;
+    left: 8pt;
+    right: 8pt;
+    bottom: 14pt;              /* extra gap from bottom gold border */
     border: 4pt {{ $border }} #333;
-    padding: 26pt;
+    padding: 24pt;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    box-sizing: border-box;
   }
 
-  .logos{ display:flex; justify-content:space-between; align-items:center; gap: 10pt; }
-  .logo{ height: 62pt; max-width: 210pt; object-fit: contain; display:block; }
-  .logo.center{ height: 68pt; max-width: 260pt; margin:0 auto; }
+  .logo-dti-wrap{
+    text-align: center;
+    margin-bottom: 14pt;
+  }
+  .logo-dti{
+    height: 105pt;
+    max-width: 280pt;
+    object-fit: contain;
+    display: inline-block;
+  }
 
   .title-main{ text-align:center; font-size:28pt; font-weight:800; letter-spacing:2pt; color:{{ $theme }}; margin: 8pt 0 0; }
   .title-sub { text-align:center; font-size:14pt; font-weight:700; color:{{ $theme }}; margin: 2pt 0 10pt; }
   .presented { text-align:center; font-size:12pt; margin: 10pt 0 4pt; color:#333; }
-  .name-line{ width:60%; border-top:1.6pt solid #000; margin:10pt auto 0; }
 
   .desc-text {
     text-align:center;
@@ -69,22 +81,12 @@
     <div class="outer">
       <div class="inner">
 
-        {{-- Logos: center if only one, left/right if both --}}
-        <div class="logos">
-          @php
-            $hasLeft = !empty($logo_left_url);
-            $hasRight = !empty($logo_right_url);
-            $hasCenter = !empty($logo_center_url);
-          @endphp
-          @if($hasCenter || ($hasLeft xor $hasRight))
-            <img class="logo center" src="{{ $logo_center_url ?? $logo_left_url ?? $logo_right_url }}" alt="Logo">
+        {{-- DTI Logo at the top --}}
+        <div class="logo-dti-wrap">
+          @if(!empty($dti_logo_src))
+            <img class="logo-dti" src="{{ $dti_logo_src }}" alt="DTI Logo">
           @else
-            @if($hasLeft)
-              <img class="logo" src="{{ $logo_left_url }}" alt="Left Logo">
-            @endif
-            @if($hasRight)
-              <img class="logo" src="{{ $logo_right_url }}" alt="Right Logo">
-            @endif
+            <span>DTI Logo</span>
           @endif
         </div>
 
@@ -93,7 +95,6 @@
           <div class="title-sub">OF PARTICIPATION</div>
 
           <div class="presented">{{ $presented }}</div>
-          <div class="name-line"></div>
 
           <div class="desc-text">
             for her active participation in cluster training activity entitled
@@ -102,11 +103,13 @@
 
         {{-- Removed signature block in the middle --}}
 
-        {{-- Signature block fixed at the bottom --}}
+        {{-- Signature block fixed at the bottom (auto from database) --}}
         <div style="position: absolute; bottom: 40pt; left: 0; width: 100%; text-align: center;">
-          <div style="border-top: 2px solid #222; width: 60%; margin: 0 auto 2px auto;"></div>
-          <div style="font-weight: bold; font-size: 12pt;">John Raymond N. Matalog</div>
-          <div style="font-size: 10pt;">Provincial</div>
+          <div style="font-weight: bold; font-size: 14pt;">
+            {{ $provincial_director ?? 'Provincial Director' }}
+          </div>
+          <div style="font-size: 11pt;">Provincial Director</div>
+          <div style="font-size: 10pt;">DTI Batangas</div>
         </div>
 
       </div>

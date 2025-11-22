@@ -73,29 +73,6 @@
       </a>
     </li>
 
-    <!-- Account List -->
-    <li>
-      <a href="{{ route('admin.businessaccounts') }}" class="{{ request()->routeIs('admin.businessaccounts') ? 'active' : '' }}">
-        <i class='bx bx-list-ul'></i><span class="text">Account List</span>
-      </a>
-    </li>
-
-    <!-- Manage Post -->
-    <li>
-      <a href="{{ route('admin.posts.manage') }}" class="{{ request()->routeIs('admin.posts.manage') ? 'active' : '' }}">
-        <i class='bx bx-edit'></i><span class="text">Manage Post</span>
-      </a>
-    </li>
-
-    <!-- OPTIONAL: Reports example (keep/remove as you like) -->
-    {{-- 
-    <li>
-      <a href="{{ route('admin.reports') }}" class="{{ request()->routeIs('admin.reports') ? 'active' : '' }}">
-        <i class='bx bx-bar-chart'></i><span class="text">Reports</span>
-      </a>
-    </li>
-    --}}
-
     <!-- Logout -->
     <li>
       <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">

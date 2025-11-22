@@ -13,7 +13,7 @@ return new class extends Migration {
         $table->unsignedInteger('municipality_id');
         $table->string('center_name', 150);
         $table->string('address', 255);
-        $table->string('contact_person', 150)->nullable();
+        $table->string('business_councilors', 150)->nullable();
         $table->string('contact_number', 50)->nullable();
         $table->string('email', 100);
 

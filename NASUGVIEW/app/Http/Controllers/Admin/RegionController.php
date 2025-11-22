@@ -38,22 +38,31 @@ class RegionController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'municipality_id' => 'required|exists:table_municipality,municipality_id',
-            'center_name'     => 'required|string|max:255',
-            'address'         => 'required|string|max:255',
-            'contact_person'  => 'required|string|max:255', // -> username
-            'contact_number'  => 'nullable|string|max:255',
+            'municipality_id'      => 'required|exists:table_municipality,municipality_id',
+            'center_name'          => 'required|string|max:255',
+            'address'              => 'required|string|max:255',
+            'business_councilors'  => 'required|string|max:255', // will also be used as username base
+            'provincial_director'  => 'nullable|string|max:255',
+            'contact_number'       => 'nullable|string|max:255',
             // optional lang (pang-email ng credentials kung may nilagay)
-            'email_address'   => 'nullable|email|max:255',
+            'email_address'        => 'nullable|email|max:255',
         ]);
 
         DB::beginTransaction();
         try {
-            // 1) Save Negosyo Center record
-            $center = NegosyoCenter::create($data);
+            // 1) Save Negosyo Center record (without signup_id yet)
+            $center = NegosyoCenter::create([
+                'municipality_id'     => $data['municipality_id'],
+                'center_name'         => $data['center_name'],
+                'address'             => $data['address'],
+                'business_councilors' => $data['business_councilors'],
+                'provincial_director' => $data['provincial_director'] ?? null,
+                'contact_number'      => $data['contact_number'] ?? null,
+                'email_address'       => $data['email_address'] ?? null,
+            ]);
 
             // 2) Build credentials for SIGNUP/LOGIN
-            $username       = trim($data['contact_person']);  // saved as username in signup
+            $username       = trim($data['business_councilors']);  // saved as username in signup
             $emailLocalPart = $this->toGmailLocalPart($data['center_name']);
             $genEmail       = $emailLocalPart . '@gmail.com'; // this is the login email
             $plainPassword  = Str::random(6); // 6 chars
@@ -71,17 +80,21 @@ class RegionController extends Controller
                 'profile_pic' => 'default.png',
             ]);
 
-            // 4) Insert into LOGIN (link to signup)
+            // 4) Link Negosyo Center to the created signup
+            $center->signup_id = $signup->signup_id;
+            $center->save();
+
+            // 5) Insert into LOGIN (link to signup)
             Login::create([
                 'signup_id' => $signup->signup_id,
             ]);
 
-            // 5) Optional: send credentials to provided contact email
+            // 6) Optional: send credentials to provided contact email
             if (!empty($data['email_address'])) {
                 Mail::to($data['email_address'])->send(new NegosyoCenterCredentialsMail(
                     appName: 'Nasugview Online Services',
                     loginUrl: url('/login'),
-                    recipientName: $data['contact_person'] ?: $data['center_name'],
+                    recipientName: $data['business_councilors'] ?: $data['center_name'],
                     email: $genEmail,                 // ✅ send EMAIL (not username)
                     passwordPlain: $plainPassword,
                 ));

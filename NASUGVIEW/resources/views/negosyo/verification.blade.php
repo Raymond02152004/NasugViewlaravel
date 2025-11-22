@@ -59,7 +59,7 @@
 
   .doc-preview {
     width: 100%;
-    max-height: 420px;
+    height: 260px;
     border: 1px solid #e5e7eb;
     border-radius: 8px;
     display: flex;
@@ -70,7 +70,7 @@
   }
   .doc-preview img {
     max-width: 100%;
-    max-height: 420px;
+    height: 100%;
     object-fit: contain;
     display: block;
   }
@@ -238,9 +238,9 @@
       </div>
 
       <div class="modal-body p-3">
-        <div class="row g-2">
+        <div class="d-flex flex-column flex-lg-row gap-3 align-items-start">
           {{-- Left Side --}}
-          <div class="col-md-6">
+          <div class="flex-fill me-lg-2">
             <div class="p-2 border rounded mb-2">
               <div class="text-muted small mb-1">Business Name</div>
               <div class="fw-semibold small" id="mBizNameBody">—</div>
@@ -253,15 +253,15 @@
               <div class="text-muted small mb-1">Business Address</div>
               <div class="fw-semibold small" id="mAddress">—</div>
             </div>
-            <div class="p-2 border rounded">
+            <div class="p-2 border rounded mb-2 mb-lg-0">
               <div class="text-muted small mb-1">Status</div>
               <span id="mStatus" class="badge bg-warning text-dark">Pending</span>
             </div>
           </div>
 
           {{-- Right Side --}}
-          <div class="col-md-6">
-            <div class="p-2 border rounded">
+          <div class="flex-fill ms-lg-2" style="max-width: 420px;">
+            <div class="p-2 border rounded w-100">
               <div class="text-muted small mb-1">Submitted Document</div>
               <div class="fw-semibold small">Business Permit</div>
 
@@ -270,8 +270,8 @@
                 <span id="mOwnerDoc" class="fw-semibold small">—</span>
               </div>
 
-              <div class="doc-preview mt-2" id="docPreviewWrap" style="display:none; max-height:200px;">
-                <img id="mDocImg" alt="Business Permit Preview" style="max-height:200px;">
+              <div class="doc-preview mt-2" id="docPreviewWrap" style="display:none;">
+                <img id="mDocImg" alt="Business Permit Preview">
               </div>
             </div>
           </div>

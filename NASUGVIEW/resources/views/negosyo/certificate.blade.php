@@ -136,7 +136,11 @@
         (function(){
           const overlay = document.getElementById('flash-popup-overlay'); if(!overlay) return;
           const card = overlay.querySelector('.flash-card'); const btn = overlay.querySelector('.close-btn');
-          const closePopup = () => { overlay.style.animation='flashFadeOut .12s ease-in forwards'; card.style.animation='flashPopOut .12s ease-in forwards'; setTimeout(()=>overlay.remove(),140); };
+          const closePopup = () => {
+            overlay.style.animation='flashFadeOut .12s ease-in forwards';
+            card.style.animation='flashPopOut .12s ease-in forwards';
+            setTimeout(()=>overlay.remove(),140);
+          };
           const t = setTimeout(closePopup, 2200);
           btn?.addEventListener('click', ()=>{ clearTimeout(t); closePopup(); });
           document.addEventListener('keydown', e => { if(e.key==='Escape'){ clearTimeout(t); closePopup(); }} );
@@ -147,25 +151,36 @@
     @if(($certs ?? collect())->count())
       <div class="cert-grid">
         @foreach($certs as $c)
+          @php
+            $imgPreview = null;
+            $pdfUrl     = null;
+
+            if ($c->pdf_path) {
+                $disk = \Illuminate\Support\Facades\Storage::disk('public');
+
+                // just in case, tanggalin leading "storage/" kung meron
+                $normalizedPath = ltrim(preg_replace('#^storage/#', '', $c->pdf_path), '/');
+
+                // full URL for the PDF (APP_URL + /storage/...)
+                $pdfUrl = $disk->url($normalizedPath);
+
+                // optional preview image
+                $imgPath = 'cert_previews/' . $c->certificate_id . '.jpg';
+                if ($disk->exists($imgPath)) {
+                    $imgPreview = $disk->url($imgPath);
+                }
+            }
+          @endphp
+
           <div class="cert-card">
             <span class="pill">Certificate</span>
 
             <div class="thumb">
-              @php
-                $imgPreview = null;
-                if ($c->pdf_path) {
-                  $imgPath = 'cert_previews/' . $c->certificate_id . '.jpg';
-                  if (\Illuminate\Support\Facades\Storage::disk('public')->exists($imgPath)) {
-                    $imgPreview = asset('storage/' . $imgPath);
-                  }
-                }
-              @endphp
-
               @if($imgPreview)
                 <img loading="lazy" src="{{ $imgPreview }}" alt="Certificate Preview">
-              @elseif($c->pdf_path)
+              @elseif($pdfUrl)
                 <iframe class="pdf-thumb" title="Preview" loading="lazy" scrolling="no"
-                        src="{{ asset('storage/'.$c->pdf_path) }}#page=1&view=FitH,0&zoom=page-fit&toolbar=0&navpanes=0&scrollbar=0">
+                        src="{{ $pdfUrl }}#page=1&view=FitH,0&zoom=page-fit&toolbar=0&navpanes=0&scrollbar=0">
                 </iframe>
               @endif
             </div>
@@ -176,9 +191,9 @@
             </div>
 
             <div class="actions">
-              @if($c->pdf_path)
+              @if($pdfUrl)
                 <a class="btn btn-green w-100 mb-2" target="_blank"
-                   href="{{ asset('storage/'.$c->pdf_path) }}#page=1&view=Fit&zoom=page-fit">
+                   href="{{ $pdfUrl }}#page=1&view=Fit&zoom=page-fit">
                   <i class="bi bi-box-arrow-up-right me-1"></i> View PDF
                 </a>
               @endif
@@ -196,19 +211,17 @@
         @endforeach
       </div>
 
-      {{-- ===== Bottom toolbar: count + numbered pagination (like screenshot) ===== --}}
+      {{-- ===== Bottom toolbar: count + numbered pagination ===== --}}
       <div class="d-flex align-items-center justify-content-between mt-3 flex-wrap gap-2">
         <div class="text-muted small">
           Showing {{ $certs->firstItem() }} to {{ $certs->lastItem() }} of {{ $certs->total() }} results
         </div>
 
-        {{-- numbered pager (inline) --}}
         @php
           $current = $certs->currentPage();
           $last    = $certs->lastPage();
-          // window of pages (max 3 numbers shown like 1 2 3)
-          $start = max(1, $current - 1);
-          $end   = min($last, $current + 1);
+          $start   = max(1, $current - 1);
+          $end     = min($last, $current + 1);
           if ($current === 1) { $end = min($last, 3); }
           if ($current === $last) { $start = max(1, $last - 2); }
         @endphp

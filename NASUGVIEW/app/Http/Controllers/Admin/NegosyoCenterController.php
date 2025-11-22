@@ -33,15 +33,24 @@ class NegosyoCenterController extends Controller
    public function update(Request $request, $id)
 {
     $data = $request->validate([
-        'center_name'    => 'nullable|string|max:255', // add this if you want to edit the name
-        'address'        => 'required|string|max:255',
-        'contact_person' => 'nullable|string|max:255',
-        'contact_number' => 'nullable|string|max:50',
-        'email_address'  => 'required|email|max:255',
+        'center_name'         => 'nullable|string|max:255', // optional name edit
+        'address'             => 'required|string|max:255',
+        'business_councilors' => 'nullable|string|max:255',
+        'provincial_director' => 'nullable|string|max:255',
+        'contact_number'      => 'nullable|string|max:50',
+        'email_address'       => 'required|email|max:255',
     ]);
 
     $center = NegosyoCenter::findOrFail($id);
-    $center->update($data);
+
+    $center->update([
+        'center_name'         => $data['center_name'] ?? $center->center_name,
+        'address'             => $data['address'],
+        'business_councilors' => $data['business_councilors'] ?? null,
+        'provincial_director' => $data['provincial_director'] ?? null,
+        'contact_number'      => $data['contact_number'] ?? null,
+        'email_address'       => $data['email_address'],
+    ]);
 
     return redirect()
         ->route('admin.negosyo-centers.show', $id)

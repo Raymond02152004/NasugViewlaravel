@@ -28,8 +28,6 @@
     font-size: 28px;
     margin: 0;
   }
-
-  /* ✅ Standard Green Button (uniform design) */
   .btn-green {
     background: #14532d;
     color: #fff !important;
@@ -54,7 +52,6 @@
     padding: .3rem .7rem;
     font-size: 13px;
   }
-
   .form-label {
     margin-bottom: 4px;
     font-size: 14px;
@@ -73,7 +70,6 @@
     border-color: #dfe7df;
     cursor: not-allowed;
   }
-
   .table thead th {
     background: #14532d !important;
     color: #fff;
@@ -95,7 +91,6 @@
   .table th:nth-child(2), .table td:nth-child(2) { width: 42% }
   .table th:nth-child(3), .table td:nth-child(3) { width: 33% }
   .table th:nth-child(4), .table td:nth-child(4) { width: 200px }
-
   .pagination .page-item.active .page-link {
     background-color: #14532d !important;
     border-color: #14532d !important;
@@ -114,7 +109,6 @@
     background-color: #f3f4f6 !important;
     border-color: #e5e7eb !important;
   }
-
   a, a:hover, a:focus { text-decoration: none }
 </style>
 
@@ -122,14 +116,16 @@
   <div class="card card-custom">
 
     @if (isset($center))
-      {{-- ---------------- READ-ONLY DETAILS (single) ---------------- --}}
+      {{-- Single center view --}}
       <div class="header-section">
         <h2>{{ $center->center_name }}</h2>
         <a href="{{ route('admin.negosyocenters.index', $center->municipality_id) }}" class="btn-green">
           <i class="bi bi-arrow-left"></i> Back to List
         </a>
       </div>
-      <div class="text-muted mb-2">Negosyo Center • {{ optional($center->municipality)->municipality_name ?? 'Municipality: N/A' }}</div>
+      <div class="text-muted mb-2">
+        Negosyo Center – {{ optional($center->municipality)->municipality_name ?? 'Municipality: N/A' }}
+      </div>
       <hr class="my-3">
 
       <div class="row g-3">
@@ -137,24 +133,28 @@
           <label class="form-label">Address</label>
           <input class="form-control" value="{{ $center->address ?: '—' }}" readonly>
         </div>
-        <div class="col-lg-7">
+        <div class="col-lg-6">
           <label class="form-label">Negosyo Center Business Councilors</label>
-          <input class="form-control" value="{{ $center->contact_person ?: '—' }}" readonly>
+          <input class="form-control" value="{{ $center->business_councilors ?: '—' }}" readonly>
         </div>
-        <div class="col-lg-5">
+        <div class="col-lg-6">
+          <label class="form-label">Provincial Director</label>
+          <input class="form-control" value="{{ $center->provincial_director ?: '—' }}" readonly>
+        </div>
+        <div class="col-lg-6">
           <label class="form-label">Contact Number</label>
           <input class="form-control" value="{{ $center->contact_number ?: '—' }}" readonly>
         </div>
-        <div class="col-12">
+        <div class="col-lg-6">
           <label class="form-label">Email Address</label>
           <input class="form-control" value="{{ $center->email_address ?: '—' }}" readonly>
         </div>
       </div>
 
     @else
-      {{-- ---------------- LIST TABLE ---------------- --}}
+      {{-- List view --}}
       <div class="header-section">
-        <h2>Negosyo Centers — {{ $municipality->municipality_name }}</h2>
+        <h2>Negosyo Centers – {{ $municipality->municipality_name }}</h2>
         <a href="{{ route('admin.municipalities.index', ['province_id' => $municipality->province_id]) }}" class="btn-green">
           <i class="bi bi-arrow-left"></i> Back to Municipalities
         </a>
@@ -175,7 +175,7 @@
               <tr>
                 <td class="text-center">{{ $loop->iteration + ($centers->currentPage()-1) * $centers->perPage() }}</td>
                 <td class="fw-semibold text-truncate" style="max-width:420px">{{ $c->center_name }}</td>
-                <td class="text-truncate" style="max-width:360px">{{ $c->contact_person ?: '—' }}</td>
+                <td class="text-truncate" style="max-width:360px">{{ $c->business_councilors ?: '—' }}</td>
                 <td class="text-center d-flex gap-2 justify-content-center">
                   <a href="{{ route('admin.negosyo-centers.show', $c->negosyo_center_id) }}" class="btn-green btn-sm">
                     <i class="bi bi-eye"></i> View
@@ -202,7 +202,7 @@
         {{ $centers->links('pagination::bootstrap-5') }}
       </div>
 
-      {{-- ==================== ALL MODALS RENDERED HERE (OUTSIDE TABLE) ==================== --}}
+      {{-- Edit modals --}}
       @foreach ($centers as $c)
         <div class="modal fade" id="editCenterModal-{{ $c->negosyo_center_id }}" tabindex="-1" aria-hidden="true">
           <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -231,21 +231,28 @@
                            placeholder="Street, Barangay, Municipality, Province" required>
                   </div>
 
-                  <div class="col-lg-7">
+                  <div class="col-lg-6">
                     <label class="form-label">Negosyo Center Business Councilors</label>
-                    <input type="text" name="contact_person" class="form-control"
-                           value="{{ old('contact_person', $c->contact_person) }}"
+                    <input type="text" name="business_councilors" class="form-control"
+                           value="{{ old('business_councilors', $c->business_councilors) }}"
                            placeholder="e.g., Juan Dela Cruz">
                   </div>
 
-                  <div class="col-lg-5">
+                  <div class="col-lg-6">
+                    <label class="form-label">Provincial Director</label>
+                    <input type="text" name="provincial_director" class="form-control"
+                           value="{{ old('provincial_director', $c->provincial_director) }}"
+                           placeholder="e.g., Provincial Director Name">
+                  </div>
+
+                  <div class="col-lg-6">
                     <label class="form-label">Contact Number</label>
                     <input type="text" name="contact_number" class="form-control"
                            value="{{ old('contact_number', $c->contact_number) }}"
                            placeholder="e.g., 09XX-XXX-XXXX">
                   </div>
 
-                  <div class="col-12">
+                  <div class="col-lg-6">
                     <label class="form-label">Email Address</label>
                     <input type="email" name="email_address" class="form-control"
                            value="{{ old('email_address', $c->email_address) }}"
@@ -264,7 +271,6 @@
           </div>
         </div>
       @endforeach
-      {{-- ==================== /ALL MODALS ==================== --}}
     @endif
   </div>
 </div>
@@ -300,3 +306,4 @@
   </script>
 @endif
 @endsection
+

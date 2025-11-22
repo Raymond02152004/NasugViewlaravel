@@ -23,13 +23,6 @@ return new class extends Migration
         $table->string('border', 10)->default('double');
         $table->string('font', 24)->default('f-georgia');
 
-        // logos (stored as data-URI uploads saved to storage, we keep their URLs here)
-        $table->longText('logo_left')->nullable();
-        $table->longText('logo_right')->nullable();
-
-        // signatories: JSON array of {name, title}
-        $table->json('signatories_json')->nullable();
-
         $table->string('pdf_path', 512)->nullable();
         $table->timestamps();
 

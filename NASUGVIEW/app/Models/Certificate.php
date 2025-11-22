@@ -15,13 +15,10 @@ class Certificate extends Model
         'signup_id',
         'title_main','title_sub','presented','issue_date',
         'color','gold','border','font',
-        'logo_left','logo_right',
-        'signatories_json',
         'pdf_path',
     ];
 
     protected $casts = [
-        'signatories_json' => 'array',
         'issue_date' => 'date',
     ];
 

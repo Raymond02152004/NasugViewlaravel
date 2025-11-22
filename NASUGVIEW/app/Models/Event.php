@@ -67,11 +67,12 @@ class Event extends Model
 
     if (empty($this->start_at) || empty($this->end_at)) {
       // When dates are NULL (postponed/TBA), fall back to persisted status or a neutral default.
-      return $this->attributes['status'] ?? 'Implementation';
+      $status = $this->attributes['status'] ?? 'Implementation';
+      return $status === 'Implementation' ? 'For Implementation' : $status;
     }
 
     if ($now->lt($this->start_at)) {
-      return 'Implementation';
+      return 'For Implementation';
     }
 
     if ($now->between($this->start_at, $this->end_at)) {
